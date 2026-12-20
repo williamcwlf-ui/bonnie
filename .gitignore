@@ -4,4 +4,5 @@ node_modules/
 *.db
 *.db-shm
 *.db-wal
+.wrangler/
 .DS_Store

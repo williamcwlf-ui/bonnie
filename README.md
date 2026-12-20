@@ -179,6 +179,54 @@ bun run db:generate
 
 Other helpers: `bun run db:push`, `bun run db:studio`, `bun run typecheck`.
 
+## Cloudflare Workers
+
+The Cloudflare deployment receives Discord interactions over HTTPS instead of maintaining a
+persistent Discord Gateway connection. It includes the slash commands, per-server Orbit links, and
+scheduled session announcements, and stores its data in Cloudflare D1. The bot will not show a
+Gateway presence/online status, and it does not need the privileged Guild Members intent.
+
+1. Create a Cloudflare Worker and D1 database. From the repository root, use Wrangler to create
+   the database:
+
+   ```bash
+   npx wrangler@latest d1 create bonnie-orbit-bot
+   ```
+
+   Copy the returned database ID into `wrangler.jsonc` in place of
+   `REPLACE_WITH_D1_DATABASE_ID`, then initialize the database:
+
+   ```bash
+   npx wrangler@latest d1 execute bonnie-orbit-bot --remote --file=cloudflare/schema.sql
+   ```
+
+2. Deploy the Worker:
+
+   ```bash
+   npx wrangler@latest deploy
+   ```
+
+3. Add Worker secrets in the Cloudflare dashboard (Worker → Settings → Variables and Secrets):
+   `TOKEN` (Discord bot token), `DISCORD_PUBLIC_KEY` (from Discord Developer Portal → General
+   Information), and `ORBIT_API_KEY`. Add `ORBIT_BASE_URL` and `ORBIT_WORKSPACE_ID` there if you
+   want defaults; servers can instead use `/link`.
+4. Set the Discord application's **Interactions Endpoint URL** to
+   `https://<worker-name>.<account-subdomain>.workers.dev/interactions`, save it, and register slash
+   commands once:
+
+   Update the ignored local `.env` with your rotated `TOKEN` and `CLIENT_ID`, then run:
+
+   ```bash
+   bun run cf:register
+   ```
+
+   Command registration can run from a temporary machine; it does not need to stay online. The
+   Worker itself runs in Cloudflare.
+
+The Worker needs no inbound firewall ports. Scheduled announcements run every three minutes; give
+the bot **View Channel**, **Send Messages**, and **Embed Links** in the configured channel. Cloudflare
+free-tier availability and limits can change, so choose only resources marked free in your account.
+
 ## Docker
 
 Build and run with Compose:
