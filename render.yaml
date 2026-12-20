@@ -1,0 +1,34 @@
+services:
+  - type: worker
+    name: bonnie
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /data/orbit-bot.db
+      - key: TOKEN
+        sync: false
+      - key: CLIENT_ID
+        sync: false
+      - key: ORBIT_BASE_URL
+        sync: false
+      - key: ORBIT_WORKSPACE_ID
+        sync: false
+      - key: ORBIT_API_KEY
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: DEBUG
+        value: "false"
+      - key: SESSION_ANNOUNCEMENTS_CHANNEL_ID
+        sync: false
+      - key: SESSION_ANNOUNCEMENTS_ROLE_ID
+        sync: false
+      - key: SESSION_ANNOUNCEMENTS_INTERVAL_MINUTES
+        value: "3"
+    disk:
+      name: bonnie-data
+      mountPath: /data
+      sizeGB: 1
